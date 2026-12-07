@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>US Stock News Desk</title>
+<style>
+:root{--bg:#f4f5f7;--sf:#fff;--tx:#12161c;--mu:#667085;--ln:#e2e5ea;--ac:#0b5fff;--up:#0a8f4e;--dn:#d62839;--wn:#b7791f;--nw:#fff7d9}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1116;--sf:#161b22;--tx:#e8ebf0;--mu:#8b95a5;--ln:#262d38;--ac:#6b9bff;--up:#3ddc84;--dn:#ff6b78;--wn:#e8b04b;--nw:#2a2814}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI","Noto Sans Thai",sans-serif;font-variant-numeric:tabular-nums}
+header{position:sticky;top:0;z-index:5;background:var(--sf);border-bottom:1px solid var(--ln);padding:8px 14px}
+.r1{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}
+h1{font-size:16px;margin:0}
+.badge{border-radius:6px;padding:1px 8px;font-size:12px;border:1px solid var(--ln);color:var(--mu)}
+.badge.live{color:var(--up);border-color:var(--up)}
+.mu{color:var(--mu);font-size:12px}
+.sp{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--dn);display:inline-block}
+.dot.ok{background:var(--up)}
+button{font:inherit;cursor:pointer}
+.btn{background:none;border:1px solid var(--ln);color:var(--tx);border-radius:7px;padding:3px 9px;font-size:12px}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:12px;padding:12px 14px;max-width:1280px;margin:0 auto;align-items:start}
+@media (max-width:820px){.layout{grid-template-columns:1fr}.watch{max-height:34vh}}
+.panel{background:var(--sf);border:1px solid var(--ln);border-radius:10px}
+.watch{overflow:auto;position:sticky;top:64px;max-height:calc(100vh - 80px)}
+@media (max-width:820px){.watch{position:static}}
+.wh{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid var(--ln);position:sticky;top:0;background:var(--sf)}
+select{font:inherit;font-size:12px;background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:6px;padding:2px 4px}
+.row{display:grid;grid-template-columns:62px 1fr 64px;gap:2px 8px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--ln);color:inherit;padding:6px 10px}
+.row[aria-pressed=true]{background:var(--nw);box-shadow:inset 3px 0 var(--ac)}
+.row b{font-size:13px}
+.px{text-align:right}
+.pc{text-align:right;font-weight:600}
+.up{color:var(--up)}.dn{color:var(--dn)}
+.sub{grid-column:2/4;font-size:11px;color:var(--mu);display:flex;gap:8px;align-items:center}
+.hot{width:7px;height:7px;border-radius:50%;background:var(--dn);display:inline-block}
+.stats{display:flex;gap:14px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--ln);font-size:13px}
+.tb{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--ln);align-items:center}
+.chip{border:1px solid var(--ln);background:none;color:var(--tx);border-radius:999px;padding:2px 10px;font-size:12px}
+.chip[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}
+.item{display:grid;grid-template-columns:62px 1fr;gap:8px;padding:9px 12px;border-bottom:1px solid var(--ln);border-left:3px solid transparent}
+.item.hi{border-left-color:var(--wn)}
+.item.fresh{background:var(--nw)}
+.tm{font-size:12px;color:var(--mu)}
+.tm b{display:block;color:var(--tx);font-size:13px}
+.tags{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:2px}
+.tk{font-weight:700;font-size:12px;color:var(--ac);background:none;border:0;padding:0}
+.cat{font-size:11px;border-radius:5px;padding:0 6px;border:1px solid var(--ln);color:var(--mu)}
+.cat.bad{color:var(--dn);border-color:var(--dn)}
+.cat.key{color:var(--ac);border-color:var(--ac)}
+.hd{font-weight:600;color:inherit;text-decoration:none}
+.hd:hover{text-decoration:underline}
+.sm{font-size:12px;color:var(--mu);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.div{padding:4px 12px;background:var(--ac);color:#fff;font-size:12px}
+.msg{padding:16px;color:var(--mu)}
+.setup{padding:14px;margin:12px 14px}
+.setup input{width:100%;padding:8px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;margin:8px 0}
+a{color:var(--ac)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+  <div class="r1">
+    <h1>US Stock News Desk</h1>
+    <span class="badge" id="sess"></span>
+    <span class="mu" id="clock"></span>
+    <span class="sp">
+      <span class="mu" title="จำนวนคำขอ API ใน 60 วินาทีล่าสุด (โควตาฟรี 60)">API <b id="meter">0</b>/60</span>
+      <span class="mu"><i class="dot" id="wsdot"></i> ราคาสด</span>
+      <span class="mu" id="status"></span>
+      <button class="btn" id="notifBtn">แจ้งเตือนข่าวสำคัญ</button>
+      <button class="btn" id="refreshBtn">รีเฟรช</button>
+      <button class="btn" id="keyBtn">API key</button>
+    </span>
+  </div>
+</header>
+<div class="panel setup" id="setup" hidden>
+  <b>ใส่ Finnhub API key เพื่อเริ่มใช้งาน</b>
+  <p class="mu">สมัครฟรีที่ <a href="https://finnhub.io/register" target="_blank" rel="noopener">finnhub.io/register</a> คีย์จะเก็บในเบราว์เซอร์ของคุณเท่านั้น</p>
+  <input id="keyInput" placeholder="วาง API key ที่นี่" autocomplete="off">
+  <button class="btn pri" id="saveKey">บันทึกและเริ่มดึงข่าว</button>
+</div>
+<div class="layout">
+  <aside class="panel watch">
+    <div class="wh"><b>Watchlist</b>
+      <select id="sortSel" aria-label="เรียงลำดับ">
+        <option value="act">เรียงตามข่าวร้อน</option>
+        <option value="move">เรียงตามราคาเปลี่ยน</option>
+        <option value="az">เรียง A-Z</option>
+      </select>
+    </div>
+    <div id="watch"></div>
+  </aside>
+  <section class="panel">
+    <div class="stats" id="stats"></div>
+    <div class="tb" id="tb"></div>
+    <div id="feed"></div>
+  </section>
+</div>
+<script>
+const TICKERS=["ASTS","ARQQ","IONQ","PANW","QNT","LAES","MRNA","ANT","NVDA","SNDK","NBIS","EOSE","IBM","CORT","AXTI","RKLB","RBRK","IREN","CRWV","CRWD","RETO","KO"];
+const TICK_MS=1400;          // 1 คำขอ/1.4 วินาที = สูงสุด ~43/นาที
+const SOFT_CAP=50;           // กันชนเพิ่ม: ถ้า 60 วินาทีล่าสุดครบ 50 จะหยุดรอ
+const CATS={
+ earn:{l:"งบ/Guidance",re:/earnings|\beps\b|revenue|quarterly|\bq[1-4]\b|guidance|outlook|fiscal|full-year/i,hi:1,c:"key"},
+ analyst:{l:"นักวิเคราะห์",re:/upgrade|downgrade|price target|initiat|overweight|underweight|outperform|underperform|reiterat|analyst/i,hi:0,c:""},
+ dilute:{l:"ระดมทุน/เจือจาง",re:/offering|dilut|share sale|convertible|senior notes|at-the-market|registered direct|private placement|warrants?\b/i,hi:1,c:"bad"},
+ bio:{l:"FDA/ผลทดลอง",re:/\bfda\b|phase [123i]+\b|clinical|trial|approval|\bnda\b|\bbla\b|pdufa/i,hi:1,c:"key"},
+ deal:{l:"ดีล/สัญญา",re:/contract|award|partnership|agreement|acqui|merger|buyout|takeover|selected by|collaborat/i,hi:1,c:"key"},
+ insider:{l:"Insider/สถาบัน",re:/insider|form 4|13f|\bstake\b|sells shares|buys shares|institutional|short interest/i,hi:0,c:""},
+ legal:{l:"กฎหมาย/ความเสี่ยง",re:/lawsuit|class action|\bsec\b|investigation|probe|short seller|short report|\bhalt|delist|recall|breach/i,hi:1,c:"bad"}
+};
+const POS=/surge|soar|jump|beat|upgrade|record|wins?\b|approv|rall|gain|raises?|climb|tops|strong/i;
+const NEG=/plunge|fall|drop|miss|downgrade|\bcuts?\b|lawsuit|probe|offering|dilut|halt|slump|tumble|warn|sink|weak|plummet/i;
+const MACRO=/\bfed\b|\bfomc\b|\bcpi\b|inflation|jobs report|payrolls|tariff|rate cut|rate hike|treasury|powell|nasdaq|s&p 500|dow jones|selloff|sell-off/i;
+const $=id=>document.getElementById(id);
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+function h(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+
+let key=LS.get("fh_key")||"",news=new Map(),quotes={},jobs=[],calls=[],busy=false,pausedUntil=0,ws=null,wsRetry=0;
+let fSym=null,fCats=new Set(),fHi=false,fWin=24,sortMode="act";
+let sinceTs=(+LS.get("lastSeen"))||(Date.now()/1000-3*3600);
+const loadTime=Date.now();
+
+/* ---------- เวลา/ช่วงตลาด ---------- */
+function etInfo(){
+  const p=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"short",hour:"numeric",minute:"numeric",hour12:false}).formatToParts(new Date());
+  const g=t=>p.find(x=>x.type===t).value;
+  return {wd:g("weekday"),m:(+g("hour")%24)*60+ +g("minute")};
+}
+function clock(){
+  const f=tz=>new Date().toLocaleTimeString("en-GB",{timeZone:tz,hour:"2-digit",minute:"2-digit"});
+  $("clock").textContent="ไทย "+f("Asia/Bangkok")+" · NY "+f("America/New_York");
+  const {wd,m}=etInfo();let s="ตลาดปิด",live=false;
+  if(wd!=="Sat"&&wd!=="Sun"){
+    if(m>=240&&m<570){s="พรีมาร์เก็ต";live=true}
+    else if(m>=570&&m<960){s="ตลาดเปิด";live=true}
+    else if(m>=960&&m<1200){s="อาฟเตอร์อาวร์";live=true}
+  }
+  $("sess").textContent=s+" (ไม่รวมวันหยุดตลาด)";$("sess").className="badge"+(live?" live":"");
+}
+setInterval(clock,10000);clock();
+function ago(ts){const s=Math.max(0,Date.now()/1000-ts);
+  if(s<60)return "เมื่อสักครู่";if(s<3600)return Math.floor(s/60)+" นาทีก่อน";
+  if(s<86400)return Math.floor(s/3600)+" ชม.ก่อน";return Math.floor(s/86400)+" วันก่อน"}
+function thTime(ts){
+  const d=new Date(ts*1000),old=Date.now()/1000-ts>18*3600;
+  return d.toLocaleString("en-GB",old?{timeZone:"Asia/Bangkok",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}:{timeZone:"Asia/Bangkok",hour:"2-digit",minute:"2-digit"});
+}
+
+/* ---------- จัดประเภทข่าว ---------- */
+function classify(n){
+  const t=n.headline+" "+(n.summary||"");
+  n.cats=Object.keys(CATS).filter(k=>CATS[k].re.test(t));
+  n.hi=n.cats.some(k=>CATS[k].hi)||(n.cats.includes("analyst")&&/downgrade|upgrade/i.test(t));
+  n.sent=(POS.test(t)?1:0)-(NEG.test(t)?1:0);
+}
+const newHi=[];
+function ingest(items,sym,general){
+  let changed=false;
+  for(const it of items){
+    if(!it.headline||!it.url)continue;
+    const k=it.url;let n=news.get(k);
+    let syms=[sym];
+    if(general){
+      const t=it.headline+" "+(it.summary||"")+" "+(it.related||"");
+      syms=TICKERS.filter(s=>new RegExp("\\b"+s+"\\b").test(t));
+      if(!syms.length){if(MACRO.test(t))syms=["MKT"];else continue}
+    }
+    if(!n){
+      n={datetime:it.datetime,headline:it.headline,source:it.source,url:it.url,summary:it.summary,syms:new Set()};
+      classify(n);news.set(k,n);changed=true;
+      if(n.hi&&n.datetime*1000>loadTime-120000)newHi.push(n);
+    }
+    syms.forEach(s=>{if(!n.syms.has(s)){n.syms.add(s);changed=true}});
+  }
+  return changed;
+}
+
+/* ---------- ตัวคุมโควตา: คิวงาน + จังหวะคงที่ ---------- */
+function buildJobs(){
+  jobs=[];
+  TICKERS.forEach(s=>{jobs.push({k:"news",s,every:60000,next:0});jobs.push({k:"quote",s,every:300000,next:0})});
+  jobs.push({k:"general",s:"MKT",every:90000,next:0});
+}
+async function getJSON(url){
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),10000);
+  try{
+    const r=await fetch(url,{signal:ac.signal});
+    if(r.status===401||r.status===403)throw new Error("KEY");
+    if(r.status===429)throw new Error("RATE");
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    return await r.json();
+  }finally{clearTimeout(to)}
+}
+const API="https://finnhub.io/api/v1";
+async function run(j){
+  const tk="&token="+encodeURIComponent(key),now=new Date();
+  const ymd=d=>d.toISOString().slice(0,10);
+  if(j.k==="news"){
+    const a=await getJSON(`${API}/company-news?symbol=${j.s}&from=${ymd(new Date(now-3*864e5))}&to=${ymd(new Date(now.getTime()+864e5))}${tk}`);
+    const items=(a||[]).sort((x,y)=>y.datetime-x.datetime).slice(0,25);
+    if(ingest(items,j.s,false))dirtyFeed=true;
+  }else if(j.k==="quote"){
+    const q=await getJSON(`${API}/quote?symbol=${j.s}${tk}`);
+    if(q&&q.pc)quotes[j.s]={c:q.c||q.pc,pc:q.pc,dp:q.c?q.dp:0};
+  }else{
+    const a=await getJSON(`${API}/news?category=general${tk}`);
+    if(ingest(a||[],"MKT",true))dirtyFeed=true;
+  }
+}
+let dirtyFeed=false;
+async function tick(){
+  const now=Date.now();
+  calls=calls.filter(t=>now-t<60000);
+  $("meter").textContent=calls.length;
+  if(!key||busy)return;
+  if(now<pausedUntil){$("status").textContent="พักเพราะชนโควตา รออัตโนมัติ…";return}
+  if(calls.length>=SOFT_CAP)return;
+  let j=null;for(const x of jobs)if(x.next<=now&&(!j||x.next<j.next))j=x;
+  if(!j)return;
+  busy=true;j.next=now+j.every;calls.push(now);
+  try{
+    await run(j);
+    $("status").textContent="อัปเดต "+new Date().toLocaleTimeString("en-GB",{timeZone:"Asia/Bangkok"})+" (ไทย)";
+  }catch(e){
+    if(e.message==="RATE"){pausedUntil=Date.now()+30000;j.next=Date.now()+31000}
+    else if(e.message==="KEY"){key="";$("setup").hidden=false;$("status").textContent="API key ไม่ถูกต้อง"}
+    else $("status").textContent="ดึง "+j.s+" ไม่สำเร็จ จะลองใหม่รอบหน้า";
+  }
+  busy=false;
+  if(dirtyFeed){dirtyFeed=false;renderFeed()}
+  renderWatch();renderStats();flushNotify();
+}
+setInterval(tick,TICK_MS);
+
+/* ---------- ราคาสดผ่าน WebSocket (ไม่นับโควตา REST) ---------- */
+function connectWS(){
+  if(!key)return;
+  try{ws=new WebSocket("wss://ws.finnhub.io?token="+encodeURIComponent(key))}catch(e){return}
+  ws.onopen=()=>{wsRetry=0;$("wsdot").className="dot ok";TICKERS.forEach(s=>ws.send(JSON.stringify({type:"subscribe",symbol:s})))};
+  ws.onmessage=e=>{
+    let m;try{m=JSON.parse(e.data)}catch(x){return}
+    if(m.type!=="trade")return;
+    for(const t of m.data){const q=quotes[t.s];if(!q)continue;q.c=t.p;q.dp=(t.p-q.pc)/q.pc*100}
+    scheduleWatch();
+  };
+  ws.onclose=()=>{$("wsdot").className="dot";setTimeout(connectWS,Math.min(30000,3000*++wsRetry))};
+}
+let wt=null;function scheduleWatch(){if(wt)return;wt=setTimeout(()=>{wt=null;renderWatch();renderStats()},700)}
+
+/* ---------- แสดงผล ---------- */
+function stats(){
+  const st={},now=Date.now()/1000;
+  for(const n of news.values())for(const s of n.syms){
+    const o=st[s]||(st[s]={n2:0,hi6:0,last:0});
+    if(now-n.datetime<7200)o.n2++;
+    if(n.hi&&now-n.datetime<6*3600)o.hi6++;
+    if(n.datetime>o.last)o.last=n.datetime;
+  }
+  return st;
+}
+function renderWatch(){
+  const st=stats(),box=$("watch");box.textContent="";
+  const list=TICKERS.slice();
+  const heat=s=>((st[s]||{}).hi6||0)*3+((st[s]||{}).n2||0);
+  if(sortMode==="act")list.sort((a,b)=>heat(b)-heat(a));
+  else if(sortMode==="move")list.sort((a,b)=>Math.abs((quotes[b]||{}).dp||0)-Math.abs((quotes[a]||{}).dp||0));
+  else list.sort();
+  ["MKT",...list].forEach(s=>{
+    const b=h("button","row");b.setAttribute("aria-pressed",String(fSym===s));
+    b.append(h("b",null,s==="MKT"?"ตลาดรวม":s));
+    const q=quotes[s],o=st[s]||{n2:0,hi6:0,last:0};
+    b.append(h("span","px",q?q.c.toFixed(2):""));
+    b.append(h("span","pc"+(q?(q.dp>=0?" up":" dn"):""),q?(q.dp>=0?"+":"")+q.dp.toFixed(2)+"%":""));
+    const sub=h("span","sub");
+    if(o.hi6)sub.append(h("i","hot"));
+    sub.append(h("span",null,`2ชม. ${o.n2} ข่าว`+(o.hi6?` · สำคัญ ${o.hi6}`:"")+(o.last?` · ล่าสุด ${ago(o.last)}`:"")));
+    b.append(sub);
+    b.onclick=()=>{fSym=fSym===s?null:s;renderWatch();renderTb();renderFeed()};
+    box.append(b);
+  });
+}
+function renderStats(){
+  const box=$("stats");box.textContent="";
+  const now=Date.now()/1000;let hi=0,nw=0;
+  for(const n of news.values()){if(n.hi&&now-n.datetime<6*3600)hi++;if(n.datetime>sinceTs)nw++}
+  const q=Object.entries(quotes).filter(([,v])=>isFinite(v.dp)).sort((a,b)=>b[1].dp-a[1].dp);
+  const add=(t,c)=>{const s=h("span",c,t);box.append(s)};
+  add(`ข่าวสำคัญ 6 ชม.: ${hi}`,hi?"dn":"mu");
+  add(`ใหม่ตั้งแต่คุณดูล่าสุด: ${nw}`);
+  if(q.length){
+    add(`ขึ้นสุด ${q[0][0]} ${q[0][1].dp>=0?"+":""}${q[0][1].dp.toFixed(1)}%`,"up");
+    const l=q[q.length-1];add(`ลงสุด ${l[0]} ${l[1].dp.toFixed(1)}%`,"dn");
+  }
+  if(nw){const b=h("button","btn","อ่านถึงตรงนี้แล้ว");b.onclick=()=>{sinceTs=Date.now()/1000;LS.set("lastSeen",sinceTs*1000/1000);renderStats();renderFeed()};box.append(b)}
+  document.title=(nw?`(${nw}) `:"")+"US Stock News Desk";
+}
+function renderTb(){
+  const tb=$("tb");tb.textContent="";
+  const chip=(t,on,fn)=>{const b=h("button","chip",t);b.setAttribute("aria-pressed",String(on));b.onclick=fn;tb.append(b)};
+  chip("สำคัญเท่านั้น",fHi,()=>{fHi=!fHi;renderTb();renderFeed()});
+  Object.keys(CATS).forEach(k=>chip(CATS[k].l,fCats.has(k),()=>{fCats.has(k)?fCats.delete(k):fCats.add(k);renderTb();renderFeed()}));
+  const sel=h("select");sel.setAttribute("aria-label","ช่วงเวลา");
+  [[2,"2 ชม."],[6,"6 ชม."],[24,"24 ชม."],[72,"3 วัน"]].forEach(([v,t])=>{const o=h("option",null,t);o.value=v;if(v===fWin)o.selected=true;sel.append(o)});
+  sel.onchange=()=>{fWin=+sel.value;renderFeed()};tb.append(sel);
+  if(fSym){const b=h("button","chip","กรอง: "+fSym+" ✕");b.onclick=()=>{fSym=null;renderWatch();renderTb();renderFeed()};tb.append(b)}
+}
+function renderFeed(){
+  const feed=$("feed");feed.textContent="";
+  const now=Date.now()/1000;
+  const list=[...news.values()].filter(n=>
+    now-n.datetime<fWin*3600&&(!fSym||n.syms.has(fSym))&&(!fHi||n.hi)&&(!fCats.size||n.cats.some(c=>fCats.has(c)))
+  ).sort((a,b)=>b.datetime-a.datetime).slice(0,150);
+  if(!list.length){feed.append(h("div","msg",key?"ยังไม่มีข่าวตามตัวกรองนี้ หรือกำลังทยอยโหลด (ใช้เวลาราว 1 นาทีเพื่อไม่ชนโควตา)":"ใส่ API key ก่อนเริ่มใช้งาน"));return}
+  let divDone=false;
+  list.forEach((n,i)=>{
+    if(!divDone&&i>0&&n.datetime<=sinceTs&&list[0].datetime>sinceTs){feed.append(h("div","div","เส้นแบ่ง: ข่าวด้านบนใหม่กว่าครั้งล่าสุดที่คุณดู"));divDone=true}
+    const it=h("div","item"+(n.hi?" hi":"")+(n.datetime>sinceTs?" fresh":""));
+    const tm=h("div","tm");tm.append(h("b",null,thTime(n.datetime)),h("span",null,ago(n.datetime)));
+    const body=h("div");const tags=h("div","tags");
+    n.syms.forEach(s=>{const b=h("button","tk",s==="MKT"?"ตลาดรวม":s);b.onclick=()=>{fSym=s;renderWatch();renderTb();renderFeed()};tags.append(b)});
+    n.cats.forEach(k=>tags.append(h("span","cat "+CATS[k].c,CATS[k].l)));
+    if(n.sent)tags.append(h("span",n.sent>0?"up":"dn",n.sent>0?"▲ บวก":"▼ ลบ"));
+    tags.append(h("span","mu",n.source));
+    const a=h("a","hd",n.headline);a.href=/^https:\/\//.test(n.url)?n.url:"#";a.target="_blank";a.rel="noopener noreferrer";
+    body.append(tags,a);
+    if(n.summary)body.append(h("div","sm",n.summary));
+    it.append(tm,body);feed.append(it);
+  });
+}
+
+/* ---------- แจ้งเตือน (เฉพาะข่าวสำคัญที่เพิ่งออก) ---------- */
+function flushNotify(){
+  if(!newHi.length)return;
+  const arr=newHi.splice(0);
+  if(!("Notification" in window)||Notification.permission!=="granted")return;
+  arr.slice(0,3).forEach(n=>new Notification([...n.syms].join(", ")+" · "+n.cats.map(k=>CATS[k].l).join("/"),{body:n.headline}));
+}
+
+/* ---------- เริ่มต้น/ปุ่ม ---------- */
+function start(){
+  $("setup").hidden=!!key;
+  buildJobs();renderTb();renderWatch();renderStats();renderFeed();
+  if(key)connectWS();
+}
+$("sortSel").onchange=e=>{sortMode=e.target.value;renderWatch()};
+$("saveKey").onclick=()=>{const v=$("keyInput").value.trim();if(!v)return;key=v;LS.set("fh_key",v);news.clear();if(ws)try{ws.onclose=null;ws.close()}catch(e){}start()};
+$("keyBtn").onclick=()=>{$("setup").hidden=false;$("keyInput").focus()};
+$("refreshBtn").onclick=()=>{jobs.forEach(j=>{if(j.k!=="quote")j.next=0});$("status").textContent="ทยอยรีเฟรชตามจังหวะที่ปลอดภัยต่อโควตา"};
+$("notifBtn").onclick=async()=>{
+  if(!("Notification" in window)){$("status").textContent="เบราว์เซอร์ไม่รองรับแจ้งเตือน";return}
+  const p=await Notification.requestPermission();$("status").textContent=p==="granted"?"เปิดแจ้งเตือนแล้ว":"ไม่ได้รับอนุญาต";
+};
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden)LS.set("lastSeen",Date.now()/1000);
+  else{sinceTs=(+LS.get("lastSeen"))||sinceTs;renderStats();renderFeed()}
+});
+addEventListener("pagehide",()=>LS.set("lastSeen",Date.now()/1000));
+setInterval(()=>{renderFeed();renderWatch()},60000);
+start();
+</script>
+</body>
+</html>
